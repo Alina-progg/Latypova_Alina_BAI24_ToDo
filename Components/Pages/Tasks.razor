@@ -26,10 +26,26 @@
 <table class="table table-striped align-middle">
     <thead>
         <tr>
-            <th>Название</th>
-            <th>Описание</th>
-            <th>Срок выполнения</th>
-            <th>Статус</th>
+            <th @onclick="() => SortBy(nameof(TaskItem.Title))"
+                style="cursor: pointer;">
+                Название ↕
+            </th>
+
+            <th @onclick="() => SortBy(nameof(TaskItem.Description))"
+                style="cursor: pointer;">
+                Описание ↕
+            </th>
+
+            <th @onclick="() => SortBy(nameof(TaskItem.DueDate))"
+                style="cursor: pointer;">
+                Срок выполнения ↕
+            </th>
+
+            <th @onclick="() => SortBy(nameof(TaskItem.IsCompleted))"
+                style="cursor: pointer;">
+                Статус ↕
+            </th>
+
             <th>Действия</th>
         </tr>
     </thead>
@@ -45,12 +61,59 @@
 @code {
     private string searchQuery = string.Empty;
 
-    private IEnumerable<TaskItem> FilteredTasks =>
-        string.IsNullOrWhiteSpace(searchQuery)
-            ? TaskService.Tasks
-            : TaskService.Tasks.Where(t =>
-                t.Title.Contains(searchQuery,
-                    StringComparison.OrdinalIgnoreCase));
+    private string sortColumn = string.Empty;
+    private bool sortAscending = true;
+
+    private IEnumerable<TaskItem> FilteredTasks
+    {
+        get
+        {
+            IEnumerable<TaskItem> tasks = TaskService.Tasks;
+
+            if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                tasks = tasks.Where(t =>
+                    t.Title.Contains(searchQuery,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            tasks = sortColumn switch
+            {
+                nameof(TaskItem.Title) => sortAscending
+                    ? tasks.OrderBy(t => t.Title)
+                    : tasks.OrderByDescending(t => t.Title),
+
+                nameof(TaskItem.Description) => sortAscending
+                    ? tasks.OrderBy(t => t.Description)
+                    : tasks.OrderByDescending(t => t.Description),
+
+                nameof(TaskItem.DueDate) => sortAscending
+                    ? tasks.OrderBy(t => t.DueDate)
+                    : tasks.OrderByDescending(t => t.DueDate),
+
+                nameof(TaskItem.IsCompleted) => sortAscending
+                    ? tasks.OrderBy(t => t.IsCompleted)
+                    : tasks.OrderByDescending(t => t.IsCompleted),
+
+                _ => tasks
+            };
+
+            return tasks;
+        }
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column)
+        {
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            sortColumn = column;
+            sortAscending = true;
+        }
+    }
 
     protected override void OnInitialized()
     {
