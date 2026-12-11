@@ -1,0 +1,63 @@
+﻿@page "/tasks/add"
+@rendermode InteractiveServer
+@inject ITaskService TaskService
+@inject NavigationManager Navigation
+
+<PageTitle>Добавление задачи</PageTitle>
+
+<h3>Добавление новой задачи</h3>
+
+<EditForm Model="newTask" OnValidSubmit="HandleValidSubmit"
+          class="mt-3" style="max-width: 550px;">
+
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" />
+
+    <div class="mb-3">
+        <label class="form-label">Название задачи</label>
+        <InputText @bind-Value="newTask.Title"
+                   class="form-control" />
+        <ValidationMessage For="@(() => newTask.Title)"
+                           class="text-danger" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Описание</label>
+        <InputTextArea @bind-Value="newTask.Description"
+                       class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Срок выполнения</label>
+        <InputDate @bind-Value="newTask.DueDate"
+                   class="form-control" />
+        <ValidationMessage For="@(() => newTask.DueDate)"
+                           class="text-danger" />
+    </div>
+
+    <div class="form-check mb-3">
+        <InputCheckbox @bind-Value="newTask.IsCompleted"
+                       class="form-check-input" />
+        <label class="form-check-label">
+            Задача выполнена
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Сохранить
+    </button>
+
+    <a href="/tasks" class="btn btn-secondary ms-2">
+        Отмена
+    </a>
+</EditForm>
+
+@code {
+    private TaskItem newTask = new();
+
+    private void HandleValidSubmit()
+    {
+        TaskService.Add(newTask);
+        Navigation.NavigateTo("/tasks");
+    }
+}
