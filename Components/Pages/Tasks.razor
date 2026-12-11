@@ -1,0 +1,94 @@
+﻿@page "/tasks"
+@rendermode InteractiveServer
+@using System.Collections.Specialized
+@inject ITaskService TaskService
+@implements IDisposable
+
+<PageTitle>Список задач</PageTitle>
+
+<h3>Мой список задач</h3>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <input class="form-control"
+               placeholder="Поиск по названию задачи..."
+               @bind="searchQuery"
+               @bind:event="oninput" />
+    </div>
+
+    <div class="col-md-6 text-end">
+        <a href="/tasks/add" class="btn btn-primary">
+            + Добавить задачу
+        </a>
+    </div>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Срок выполнения</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var task in FilteredTasks)
+        {
+            <tr>
+                <td>@task.Title</td>
+                <td>@task.Description</td>
+                <td>@task.DueDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @if (task.IsCompleted)
+                    {
+                        <span class="badge bg-success">Выполнена</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Не выполнена</span>
+                    }
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-danger"
+                            @onclick="() => DeleteTask(task.Id)">
+                        Удалить
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private string searchQuery = string.Empty;
+
+    private IEnumerable<TaskItem> FilteredTasks =>
+        string.IsNullOrWhiteSpace(searchQuery)
+            ? TaskService.Tasks
+            : TaskService.Tasks.Where(t =>
+                t.Title.Contains(searchQuery,
+                    StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnInitialized()
+    {
+        TaskService.Tasks.CollectionChanged += OnTasksChanged;
+    }
+
+    private void OnTasksChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void DeleteTask(int id)
+    {
+        TaskService.Delete(id);
+    }
+
+    public void Dispose()
+    {
+        TaskService.Tasks.CollectionChanged -= OnTasksChanged;
+    }
+}
