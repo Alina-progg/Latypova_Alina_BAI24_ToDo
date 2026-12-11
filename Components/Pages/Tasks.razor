@@ -52,6 +52,11 @@
                     }
                 </td>
                 <td>
+                    <a href="@($"/tasks/edit/{task.Id}")"
+                       class="btn btn-sm btn-primary me-2">
+                        Редактировать
+                    </a>
+
                     <button class="btn btn-sm btn-danger"
                             @onclick="() => DeleteTask(task.Id)">
                         Удалить
