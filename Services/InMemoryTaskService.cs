@@ -53,6 +53,25 @@ namespace Latypova_Alina_BAI24_ToDo.Services
             }
         }
 
+
+
+        public void Update(TaskItem task)
+        {
+            lock (_lock)
+            {
+                var existingTask = Tasks.FirstOrDefault(t => t.Id == task.Id);
+
+                if (existingTask != null)
+                {
+                    existingTask.Title = task.Title;
+                    existingTask.Description = task.Description;
+                    existingTask.DueDate = task.DueDate;
+                    existingTask.IsCompleted = task.IsCompleted;
+                }
+            }
+        }
+
+
         public void Delete(int id)
         {
             lock (_lock)
