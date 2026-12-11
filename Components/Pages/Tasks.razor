@@ -28,22 +28,22 @@
         <tr>
             <th @onclick="() => SortBy(nameof(TaskItem.Title))"
                 style="cursor: pointer;">
-                Название ↕
+                Название
             </th>
 
             <th @onclick="() => SortBy(nameof(TaskItem.Description))"
                 style="cursor: pointer;">
-                Описание ↕
+                Описание
             </th>
 
             <th @onclick="() => SortBy(nameof(TaskItem.DueDate))"
                 style="cursor: pointer;">
-                Срок выполнения ↕
+                Срок выполнения
             </th>
 
             <th @onclick="() => SortBy(nameof(TaskItem.IsCompleted))"
                 style="cursor: pointer;">
-                Статус ↕
+                Статус
             </th>
 
             <th>Действия</th>
@@ -53,7 +53,7 @@
     <tbody>
         @foreach (var task in FilteredTasks)
         {
-            <TaskRow Task="task" OnDelete="DeleteTask" />
+            <TaskRow @key="task.Id" Task="task" OnDelete="DeleteTask" />
         }
     </tbody>
 </table>
@@ -64,12 +64,13 @@
     private string sortColumn = string.Empty;
     private bool sortAscending = true;
 
-    private IEnumerable<TaskItem> FilteredTasks
+    private List<TaskItem> FilteredTasks
     {
         get
         {
             IEnumerable<TaskItem> tasks = TaskService.Tasks;
 
+            // Поиск по названию
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
                 tasks = tasks.Where(t =>
@@ -77,31 +78,39 @@
                         StringComparison.OrdinalIgnoreCase));
             }
 
-            tasks = sortColumn switch
+            // Сортировка по выбранному столбцу
+            switch (sortColumn)
             {
-                nameof(TaskItem.Title) => sortAscending
-                    ? tasks.OrderBy(t => t.Title)
-                    : tasks.OrderByDescending(t => t.Title),
+                case nameof(TaskItem.Title):
+                    tasks = sortAscending
+                        ? tasks.OrderBy(t => t.Title, StringComparer.OrdinalIgnoreCase)
+                        : tasks.OrderByDescending(t => t.Title, StringComparer.OrdinalIgnoreCase);
+                    break;
 
-                nameof(TaskItem.Description) => sortAscending
-                    ? tasks.OrderBy(t => t.Description)
-                    : tasks.OrderByDescending(t => t.Description),
+                case nameof(TaskItem.Description):
+                    tasks = sortAscending
+                        ? tasks.OrderBy(t => t.Description, StringComparer.OrdinalIgnoreCase)
+                        : tasks.OrderByDescending(t => t.Description, StringComparer.OrdinalIgnoreCase);
+                    break;
 
-                nameof(TaskItem.DueDate) => sortAscending
-                    ? tasks.OrderBy(t => t.DueDate)
-                    : tasks.OrderByDescending(t => t.DueDate),
+                case nameof(TaskItem.DueDate):
+                    tasks = sortAscending
+                        ? tasks.OrderBy(t => t.DueDate)
+                        : tasks.OrderByDescending(t => t.DueDate);
+                    break;
 
-                nameof(TaskItem.IsCompleted) => sortAscending
-                    ? tasks.OrderBy(t => t.IsCompleted)
-                    : tasks.OrderByDescending(t => t.IsCompleted),
+                case nameof(TaskItem.IsCompleted):
+                    tasks = sortAscending
+                        ? tasks.OrderBy(t => t.IsCompleted)
+                        : tasks.OrderByDescending(t => t.IsCompleted);
+                    break;
+            }
 
-                _ => tasks
-            };
-
-            return tasks;
+            return tasks.ToList();
         }
     }
 
+    // Изменение порядка сортировки
     private void SortBy(string column)
     {
         if (sortColumn == column)
