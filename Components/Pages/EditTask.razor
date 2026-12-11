@@ -1,0 +1,98 @@
+﻿@page "/tasks/edit/{Id:int}"
+@rendermode InteractiveServer
+@inject ITaskService TaskService
+@inject NavigationManager Navigation
+
+<PageTitle>Редактирование задачи</PageTitle>
+
+<h3>Редактирование задачи</h3>
+
+@if (editTask == null)
+{
+    <p class="text-danger">Задача не найдена.</p>
+    <a href="/tasks" class="btn btn-secondary">Назад</a>
+}
+else
+{
+    <EditForm Model="editTask" OnValidSubmit="HandleValidSubmit"
+              class="mt-3" style="max-width: 550px;">
+
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-3">
+            <label class="form-label">Название задачи</label>
+            <InputText @bind-Value="editTask.Title"
+                       class="form-control" />
+            <ValidationMessage For="@(() => editTask.Title)"
+                               class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <InputTextArea @bind-Value="editTask.Description"
+                           class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Срок выполнения</label>
+            <InputDate @bind-Value="editTask.DueDate"
+                       class="form-control" />
+            <ValidationMessage For="@(() => editTask.DueDate)"
+                               class="text-danger" />
+        </div>
+
+        <div class="form-check mb-3">
+            <InputCheckbox @bind-Value="editTask.IsCompleted"
+                           class="form-check-input" />
+            <label class="form-check-label">
+                Задача выполнена
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Сохранить изменения
+        </button>
+
+        <a href="/tasks" class="btn btn-secondary ms-2">
+            Отмена
+        </a>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private TaskItem? editTask;
+
+    protected override void OnParametersSet()
+    {
+        var task = TaskService.GetById(Id);
+
+        if (task != null)
+        {
+            editTask = new TaskItem
+            {
+                Id = task.Id,
+                Title = task.Title,
+                Description = task.Description,
+                DueDate = task.DueDate,
+                IsCompleted = task.IsCompleted
+            };
+        }
+        else
+        {
+            editTask = null;
+        }
+    }
+
+    private void HandleValidSubmit()
+    {
+        if (editTask != null)
+        {
+            TaskService.Update(editTask);
+            Navigation.NavigateTo("/tasks");
+        }
+    }
+}
