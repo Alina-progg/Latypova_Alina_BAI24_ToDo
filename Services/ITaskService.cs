@@ -12,6 +12,8 @@ namespace Latypova_Alina_BAI24_ToDo.Services
 
         void Add(TaskItem task);
 
+        void Update(TaskItem task);
+
         void Delete(int id);
     }
 }
