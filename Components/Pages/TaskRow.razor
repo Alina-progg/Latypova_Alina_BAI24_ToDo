@@ -1,0 +1,34 @@
+﻿<tr>
+    <td>@Task.Title</td>
+    <td>@Task.Description</td>
+    <td>@Task.DueDate.ToString("dd.MM.yyyy")</td>
+    <td>
+        @if (Task.IsCompleted)
+        {
+            <span class="badge bg-success">Выполнена</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">Не выполнена</span>
+        }
+    </td>
+    <td>
+        <a href="@($"/tasks/edit/{Task.Id}")"
+           class="btn btn-sm btn-primary me-2">
+            Редактировать
+        </a>
+
+        <button class="btn btn-sm btn-danger"
+                @onclick="() => OnDelete.InvokeAsync(Task.Id)">
+            Удалить
+        </button>
+    </td>
+</tr>
+
+@code {
+    [Parameter]
+    public TaskItem Task { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> OnDelete { get; set; }
+}
